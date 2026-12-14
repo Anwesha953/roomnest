@@ -38,14 +38,16 @@ const MAKE = {
 };
 const tx = (n) => TX[n] || (TX[n] = MAKE[n]());
 
-function floorTex(color) {
+const FT = {};
+function floorTex(color) { return FT[color] || (FT[color] = floorTex0(color)); }
+function floorTex0(color) {
   const base = new THREE.Color(color); const n = lowNoise(10), m = lowNoise(3);
-  const map = ctex(1024, 1024, (x, w, h) => {
+  const map = ctex(512, 512, (x, w, h) => {
     const d = x.createImageData(w, h);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
       const u = i / w, v = j / h; let k = 1 + (n(u * 2, v * 2) - .5) * .06 + (m(u, v) - .5) * .05;
       const vein = Math.abs(Math.sin((u * 3.1 + v * 1.3 + n(u, v) * 1.8) * 6.0)); if (vein < .03) k -= .05 * (1 - vein / .03);
-      const gx = (i % 512), gy = (j % 512); if (gx < 3 || gy < 3) k = .78;
+      const gx = (i % 256), gy = (j % 256); if (gx < 2 || gy < 2) k = .78;
       const o = (j * w + i) * 4; d.data[o] = Math.min(255, base.r * 255 * k); d.data[o + 1] = Math.min(255, base.g * 255 * k); d.data[o + 2] = Math.min(255, base.b * 255 * k); d.data[o + 3] = 255;
     }
     x.putImageData(d, 0, 0);
